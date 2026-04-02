@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise Gift</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(45deg, #1a0b2e, #4a192c, #1a0b2e);
+            background-size: 200% 200%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating orbs for glassmorphism background effect */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .orb-1 { width: 300px; height: 300px; background: #ff9933; top: 10%; left: 10%; animation: float 8s ease-in-out infinite; }
+        .orb-2 { width: 400px; height: 400px; background: #e63946; bottom: 10%; right: 10%; animation: float 10s ease-in-out infinite reverse; }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-40px) scale(1.1); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        .message-container {
+            height: auto;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px 40px;
+            margin-bottom: 40px;
+            z-index: 100;
+            /* Glassmorphism styles */
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        #message {
+            font-size: 1.6rem;
+            font-weight: 600;
+            transition: opacity 0.4s ease;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.6);
+            max-width: 600px;
+            line-height: 1.4;
+        }
+
+        #box-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 10;
+        }
+
+        .box {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lid {
+            width: 104%;
+            height: 30%;
+            border-radius: 4px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Shadow under the lid for depth */
+        .lid::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(0,0,0,0.25);
+            border-radius: 0 0 2px 2px;
+        }
+
+        .body {
+            width: 100%;
+            height: 70%;
+            border-radius: 0 0 6px 6px;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease;
+            box-shadow: inset 0 -10px 20px rgba(0,0,0,0.2), 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        /* Gold Ribbons */
+        .ribbon-v, .ribbon-h {
+            position: absolute;
+            background: linear-gradient(to right, #ffb703, #ffe270, #ffb703);
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        /* Body Ribbons */
+        .body .ribbon-v {
+            width: 14%; height: 100%;
+            left: 43%; top: 0;
+            background: linear-gradient(to right, #eaaa00, #ffb703, #eaaa00);
+        }
+        .body .ribbon-h {
+            width: 100%; height: 14%;
+            top: 43%; left: 0;
+            background: linear-gradient(to bottom, #eaaa00, #ffb703, #eaaa00);
+        }
+
+        /* Lid Ribbons */
+        .lid .ribbon-v {
+            width: 14%; height: 100%;
+            left: 43%; top: 0;
+        }
+        .lid .ribbon-h {
+            width: 100%; height: 22%;
+            top: 39%; left: 0;
+        }
+
+        /* The Bow */
+        .bow {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        /* Bouncing animation for the active bow */
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-6px); }
+        }
+
+        .box.active .bow {
+            animation: bounce 2s infinite;
+        }
+
+        .box.active .bow:hover {
+            animation: none;
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        /* Prevent outer boxes from blocking clicks once opened */
+        .box.opened {
+            pointer-events: none;
+        }
+
+        /* Animations for opening */
+        .lid.open {
+            transform: translateY(-150px) rotate(15deg) scale(1.05);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .body.drop {
+            transform: translateY(80px) scale(0.9);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bow.untied {
+            transform: translateX(-50%) scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Final Popup Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal.show {
+            opacity: 1; pointer-events: auto;
+        }
+
+        .modal-content {
+            background: rgba(25, 10, 30, 0.4);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            transform: scale(0.8) translateY(20px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 90%;
+            width: 450px;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal h1 {
+            color: #ffb703;
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .modal p {
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .replay-btn {
+            background: #d35400;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 4px 15px rgba(211, 84, 0, 0.4);
+        }
+
+        .replay-btn:hover {
+            background: #e65c00;
+            transform: scale(1.05);
+        }
+
+        /* Confetti particles */
+        .confetti {
+            position: fixed;
+            top: -20px;
+            z-index: 999;
+            animation: fall linear forwards;
+            border-radius: 2px;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg) scale(0.6); opacity: 0; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            #box-wrapper { transform: scale(0.85); }
+            #message { font-size: 1.3rem; }
+            .modal h1 { font-size: 1.8rem; }
+            .message-container { padding: 15px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background orbs for glassmorphism -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="message-container">
+        <h2 id="message">Ooh, a present! Go ahead, click the bow to open it! 🎁</h2>
+    </div>
+
+    <div id="box-wrapper">
+        <!-- Boxes will be dynamically generated here -->
+    </div>
+
+    <!-- Final Surprise Modal -->
+    <div class="modal" id="popup">
+        <div class="modal-content">
+            <h1>🚩 Happy Hanuman Jayanthi! 🚩</h1>
+            <p>May Lord Hanuman bless you with immense strength, wisdom, and endless happiness! ✨🐒</p>
+            <button onclick="location.reload()" class="replay-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration for the 5 nested boxes
+        const boxConfigs = [
+            { size: 320, lidColor: '#d62828', bodyColor: '#e63946', zIndex: 50 }, // Box 1: Red
+            { size: 260, lidColor: '#1d3557', bodyColor: '#457b9d', zIndex: 40 }, // Box 2: Blue
+            { size: 200, lidColor: '#21867a', bodyColor: '#2a9d8f', zIndex: 30 }, // Box 3: Green
+            { size: 150, lidColor: '#7b2cbf', bodyColor: '#9b5de5', zIndex: 20 }, // Box 4: Purple
+            { size: 110, lidColor: '#e76f51', bodyColor: '#f4a261', zIndex: 10 }  // Box 5: Orange
+        ];
+
+        // Funny teasing messages for each step
+        const messages = [
+            "Ooh, a present! Go ahead, click the bow to open it! 🎁",
+            "Wait, another box? Someone loves packaging! Keep going! 📦",
+            "Are we playing Russian nesting dolls now? Open the next one! 🪆",
+            "Okay, this is getting ridiculous. I swear this isn't a prank... probably! 😂",
+            "Tiny box! This HAS to be the last one. Untie it! 🥺",
+            "" // Empty string for the end since the modal handles the final message
+        ];
+
+        let currentBoxIndex = 0;
+        const wrapper = document.getElementById('box-wrapper');
+        const messageEl = document.getElementById('message');
+
+        // Generate the boxes dynamically
+        boxConfigs.forEach((config, index) => {
+            // Calculate bow size proportionally
+            const bowWidth = Math.max(config.size * 0.35, 45);
+            const bowHeight = bowWidth * 0.5;
+            const topOffset = -(bowHeight / 2);
+
+            const box = document.createElement('div');
+            box.className = `box box-${index} ${index === 0 ? 'active' : ''}`;
+            box.style.width = `${config.size}px`;
+            box.style.height = `${config.size}px`;
+            box.style.zIndex = config.zIndex;
+
+            // SVG Bow for a perfectly scalable smooth shape
+            const bowSVG = `
+                <svg viewBox="0 0 100 50" style="width: 100%; height: 100%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));">
+                    <path d="M50 25 C 15 -15, -15 15, 15 45 C 35 55, 45 35, 50 25 Z" fill="#ffb703" />
+                    <path d="M50 25 C 85 -15, 115 15, 85 45 C 65 55, 55 35, 50 25 Z" fill="#ffb703" />
+                    <circle cx="50" cy="25" r="10" fill="#eaaa00" />
+                </svg>
+            `;
+
+            box.innerHTML = `
+                <div class="lid" style="background: ${config.lidColor}">
+                    <div class="ribbon-v"></div>
+                    <div class="ribbon-h"></div>
+                    <div class="bow" style="width: ${bowWidth}px; height: ${bowHeight}px; top: ${topOffset}px;" onclick="openBox(${index})">
+                        ${bowSVG}
+                    </div>
+                </div>
+                <div class="body" style="background: ${config.bodyColor}">
+                    <div class="ribbon-v"></div>
+                    <div class="ribbon-h"></div>
+                </div>
+            `;
+            wrapper.appendChild(box);
+        });
+
+        // Function called when a user clicks a bow
+        function openBox(index) {
+            // Only allow the current exposed box to be clicked
+            if(index !== currentBoxIndex) return;
+
+            const boxEl = document.querySelector(`.box-${index}`);
+            const lid = boxEl.querySelector('.lid');
+            const body = boxEl.querySelector('.body');
+            const bow = boxEl.querySelector('.bow');
+
+            // Trigger animations
+            bow.classList.add('untied');
+            lid.classList.add('open');
+            body.classList.add('drop');
+            boxEl.classList.remove('active');
+            boxEl.classList.add('opened'); // Prevent this box from blocking clicks
+
+            currentBoxIndex++;
+
+            // Fade out the old message
+            messageEl.style.opacity = 0;
+
+            // Change message and check game state after slight delay
+            setTimeout(() => {
+                messageEl.innerText = messages[currentBoxIndex];
+                messageEl.style.opacity = 1;
+
+                if (currentBoxIndex < boxConfigs.length) {
+                    // Make the newly exposed box "active" (bouncing bow)
+                    document.querySelector(`.box-${currentBoxIndex}`).classList.add('active');
+                } else {
+                    // User opened the last box - trigger celebration!
+                    triggerCelebration();
+                }
+            }, 400); // Matches message fade out timing
+        }
+
+        function triggerCelebration() {
+            // Wait just a moment for the tiny box to finish opening
+            setTimeout(() => {
+                document.getElementById('popup').classList.add('show');
+                shootConfetti();
+            }, 600);
+        }
+
+        // Fun dynamic confetti generator
+        function shootConfetti() {
+            const colors = ['#ff9933', '#ffcc00', '#ff3300', '#ffffff', '#e63946', '#2a9d8f'];
+            for(let i = 0; i < 150; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                // Randomize horizontal placement
+                conf.style.left = Math.random() * 100 + 'vw';
+                // Randomize color
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                // Randomize size
+                conf.style.width = Math.random() * 8 + 6 + 'px';
+                conf.style.height = Math.random() * 12 + 8 + 'px';
+                // Randomize duration and delay for realistic falling effect
+                conf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                conf.style.animationDelay = (Math.random() * 1.5) + 's';
+                
+                document.body.appendChild(conf);
+
+                // Cleanup DOM
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
